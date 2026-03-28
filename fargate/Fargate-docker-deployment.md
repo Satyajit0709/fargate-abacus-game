@@ -125,16 +125,9 @@ Three separate security groups are required — one per service. Each follows th
 |------------------|--------------------------------|------------------------------------------------------|
 | `BACKEND_URL`    | `http://backend.fargate.local:5000` | Full URL used by Apache ProxyPass to reach backend |
 
-If `BACKEND_URL` is not set, `docker-entrypoint.sh` will auto-construct it from:
+ `docker-entrypoint.sh` will take value of BACKEND_URL and then add into httpd.conf
 
-| Variable          | Default Value   | Purpose                              |
-|-------------------|-----------------|--------------------------------------|
-| `BACKEND_SERVICE` | `backend`       | ECS service name registered in Cloud Map |
-| `NAMESPACE`       | `abacus.local`  | Cloud Map private namespace          |
-
-Auto-constructed URL: `http://${BACKEND_SERVICE}.${NAMESPACE}:5000`
-
-Since the namespace is `fargate.local`, always set `BACKEND_URL` explicitly:
+so frontend will call backend container using this URL 
 ```
 BACKEND_URL = http://backend.fargate.local:5000
 ```
@@ -148,17 +141,8 @@ BACKEND_URL = http://backend.fargate.local:5000
 | `DB_USER`      | `postgres`                   | PostgreSQL username                          |
 | `DB_PASSWORD`  | `<your-password>`            | PostgreSQL password                          |
 | `DB_PORT`      | `5432`                       | PostgreSQL port                              |
-| `SECRET_KEY`   | `<random-secret>`            | Flask session signing key                    |
-| `CORS_ORIGINS` | `http://<frontend-public-ip>` | Allowed origins for CORS (frontend public URL) |
 
-### Database Task Definition
-
-| Variable            | Value         | Purpose                    |
-|---------------------|---------------|----------------------------|
-| `POSTGRES_DB`       | `abacus_game` | Database name to create    |
-| `POSTGRES_USER`     | `postgres`    | Superuser username         |
-| `POSTGRES_PASSWORD` | `<your-password>` | Superuser password     |
-
+Database ENV variables are stored insider dockerfile 
 ---
 
 ## How the Frontend Proxy Works
@@ -233,23 +217,48 @@ All endpoints are prefixed with `/api/` and proxied by Apache from the frontend 
 
 ## Local Development (docker-compose)
 
-For local development, all 3 containers run on the same Docker bridge network `abacus-network`. Docker's internal DNS resolves service names directly — no Cloud Map needed.
+use below commands to create docker images and push to ECR 
 
-```
-BACKEND_URL  = http://backend:5000     ← docker-compose service name
-DB_HOST      = database                ← docker-compose service name
-CORS_ORIGINS = http://localhost,http://localhost:80
-```
+1. Set environment variables. ( Replace your Account ID and Region Below)
+export AWS_ACCOUNT_ID=<Account_ID>
+export AWS_REGION=<AWS_REGION>
 
-Run locally:
-```bash
-docker-compose up --build
-```
+2. Login to ECR
 
-Access:
-- Frontend: http://localhost
-- Admin Panel: http://localhost/admin.html
-- Backend (direct): http://localhost:5001
+aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+
+3. Build the frontend image
+
+cd fargate/frontend
+docker build -t fargate-frontend .
+
+4. Tag and push frontend image
+docker tag fargate-frontend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-frontend:latest
+docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-frontend:latest
+
+
+
+5. Verify
+aws ecr list-images --repository-name fargate-frontend --region $AWS_REGION
+
+
+6. Build the backend image
+
+cd fargate/backend
+docker build -t fargate-backend .
+
+7. Tag and push backend image
+docker tag fargate-backend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-backend:latest
+docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-backend:latest
+
+8. Build the Database image
+cd fargate/database
+docker build -t fargate-database .
+
+
+9. Tag and push database images 
+docker tag fargate-database:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-database:latest
+docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-database:latest
 
 ---
 
