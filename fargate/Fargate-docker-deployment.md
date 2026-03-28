@@ -202,46 +202,66 @@ All endpoints are prefixed with `/api/` and proxied by Apache from the frontend 
 
 use below commands to create docker images and push to ECR 
 
-1. Set environment variables. ( Replace your Account ID and Region Below)
+1. Set environment variables ( Replace your Account ID and Region Below)
+
+```bash
 export AWS_ACCOUNT_ID=<Account_ID>
 export AWS_REGION=<AWS_REGION>
+```
 
 2. Login to ECR
 
+```bash
 aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+```
 
 3. Build the frontend image
 
+```bash
 cd fargate/frontend
 docker build -t fargate-frontend .
+```
 
 4. Tag and push frontend image
+
+```bash
 docker tag fargate-frontend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-frontend:latest
 docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-frontend:latest
-
-
+```
 
 5. Verify
-aws ecr list-images --repository-name fargate-frontend --region $AWS_REGION
 
+```bash
+aws ecr list-images --repository-name fargate-frontend --region $AWS_REGION
+```
 
 6. Build the backend image
 
+```bash
 cd fargate/backend
 docker build -t fargate-backend .
+```
 
 7. Tag and push backend image
+
+```bash
 docker tag fargate-backend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-backend:latest
 docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-backend:latest
+```
 
-8. Build the Database image
+8. Build the database image
+
+```bash
 cd fargate/database
 docker build -t fargate-database .
+```
 
+9. Tag and push database image
 
-9. Tag and push database images 
+```bash
 docker tag fargate-database:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-database:latest
 docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-database:latest
+```
 
 ---
 
