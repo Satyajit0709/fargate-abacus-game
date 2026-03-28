@@ -11,35 +11,7 @@ This is a 3-tier web application consisting of:
 
 ## Architecture Diagram
 
-```
-                        INTERNET
-                           │
-                           │ HTTP :80
-                           ▼
-                  ┌─────────────────┐
-                  │    FRONTEND      │  ECS Fargate Service
-                  │  Apache httpd    │  frontend.fargate.local
-                  │   Port 80        │
-                  └────────┬────────┘
-                           │
-                           │ HTTP :5000  (Cloud Map DNS)
-                           │ backend.fargate.local:5000
-                           ▼
-                  ┌─────────────────┐
-                  │    BACKEND       │  ECS Fargate Service
-                  │  Python Flask    │  backend.fargate.local
-                  │   Port 5000      │
-                  └────────┬────────┘
-                           │
-                           │ TCP :5432  (Cloud Map DNS)
-                           │ database.fargate.local:5432
-                           ▼
-                  ┌─────────────────┐
-                  │    DATABASE      │  ECS Fargate Service
-                  │   PostgreSQL     │  database.fargate.local
-                  │   Port 5432      │
-                  └─────────────────┘
-```
+![Fargate Architecture Flow](Fargate_Flow.png)
 
 ---
 
@@ -64,6 +36,17 @@ This is a 3-tier web application consisting of:
 - Cloud Map resolves `database.fargate.local` to the private IP of the database Fargate task
 - All DB queries (login, register, game results, progress) happen over this private connection
 - Results are returned back up the chain to the user's browser
+
+### Step 4 — IMP Notes 
+- AWS Cloud map helps to create fargate.local namespace
+- These namespace will have three services `database` , `backend` and `frontend`
+- While creating services in ECS cluster , inside `service Discovery` add namespace for given service
+- when service is started , it will copy its Private IP and then create instance ID inside namespace service
+- so now `http://backend.fargate.local` actually resolve to private IP of ECS service
+- ECS frontend Service use this URL to call backend 
+- ECS backend task defination has ENV variable where `DB_HOST = database.fargate.local `
+- Cloud Map resolves `database.fargate.local` to the private IP of the database Fargate task
+
 
 ### Summary
 ```
@@ -215,7 +198,7 @@ All endpoints are prefixed with `/api/` and proxied by Apache from the frontend 
 
 ---
 
-## Local Development (docker-compose)
+## Local Development 
 
 use below commands to create docker images and push to ECR 
 
