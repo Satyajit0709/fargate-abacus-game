@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Abacus Training System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    h1 {
+      color: white;
+      font-size: 2.5rem;
+      font-weight: 300;
+      text-align: center;
+      margin-bottom: 30px;
+      letter-spacing: 2px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      margin: 20px 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+      background: #667eea;
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 5px;
+      width: 100%;
+    }
+    
+    .btn:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: #6c757d;
+    }
+    
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+    
+    .game-info {
+      text-align: center;
+      background: rgba(255,255,255,0.95);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+    
+    #numbers {
+      font-size: 4rem;
+      font-weight: 600;
+      color: #667eea;
+      text-align: center;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 2px solid #e9ecef;
+      margin: 20px 0;
+    }
+    
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
+    }
+    
+    .level-btn {
+      background: white;
+      color: #667eea;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 20px 15px;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .level-btn:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-3px);
+    }
+    
+    .celebration {
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+      color: white;
+      text-align: center;
+      padding: 30px;
+      border-radius: 15px;
+      margin: 20px 0;
+      animation: celebrate 1s ease-in-out;
+    }
+    
+    .motivation {
+      background: linear-gradient(45deg, #ffa726, #ff7043);
+      color: white;
+      text-align: center;
+      padding: 30px;
+      border-radius: 15px;
+      margin: 20px 0;
+      animation: bounce 0.8s ease-in-out;
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(0.8); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    
+    .hidden { display: none; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Abacus Training System</h1>
+    
+    <!-- Login Form -->
+    <div id="loginForm" class="card">
+      <h2 class="text-center">Student Login</h2>
+      <div class="form-group">
+        <label>Username:</label>
+        <input type="text" id="loginUsername" placeholder="Enter username">
+      </div>
+      <div class="form-group">
+        <label>Password:</label>
+        <input type="password" id="loginPassword" placeholder="Enter password">
+      </div>
+      <button class="btn" onclick="login()">Login</button>
+      <button class="btn btn-secondary" onclick="showRegister()">Register New Account</button>
+    </div>
+    
+    <!-- Registration Form -->
+    <div id="registerForm" class="card hidden">
+      <h2 class="text-center">Register New Student</h2>
+      <div class="form-group">
+        <label>Full Name:</label>
+        <input type="text" id="regFullName" placeholder="Enter full name">
+      </div>
+      <div class="form-group">
+        <label>Username:</label>
+        <input type="text" id="regUsername" placeholder="Choose username">
+      </div>
+      <div class="form-group">
+        <label>Email:</label>
+        <input type="email" id="regEmail" placeholder="Enter email">
+      </div>
+      <div class="form-group">
+        <label>Password:</label>
+        <input type="password" id="regPassword" placeholder="Choose password">
+      </div>
+      <button class="btn" onclick="register()">Register</button>
+      <button class="btn btn-secondary" onclick="showLogin()">Back to Login</button>
+    </div>
+    
+    <!-- Level Selection -->
+    <div id="levelSelection" class="card hidden">
+      <h2 class="text-center">Select Difficulty Level</h2>
+      <p class="text-center">Choose your preferred speed for number display</p>
+      <div class="level-grid">
+        <button class="level-btn" onclick="selectLevel(1)">Level 1<br><small>8 seconds</small></button>
+        <button class="level-btn" onclick="selectLevel(2)">Level 2<br><small>7 seconds</small></button>
+        <button class="level-btn" onclick="selectLevel(3)">Level 3<br><small>6 seconds</small></button>
+        <button class="level-btn" onclick="selectLevel(4)">Level 4<br><small>5 seconds</small></button>
+        <button class="level-btn" onclick="selectLevel(5)">Level 5<br><small>4 seconds</small></button>
+        <button class="level-btn" onclick="selectLevel(6)">Level 6<br><small>3 seconds</small></button>
+        <button class="level-btn" onclick="selectLevel(7)">Level 7<br><small>2 seconds</small></button>
+      </div>
+    </div>
+    
+    <!-- Game Ready -->
+    <div id="gameReady" class="card hidden">
+      <div class="text-center">
+        <h2>🎯 Ready to Start!</h2>
+        <p>Level <span id="selectedLevel">1</span> - <span id="selectedTime">8</span> seconds per number</p>
+        <button class="btn" onclick="startGame()">🚀 Start Game!</button>
+      </div>
+    </div>
+    
+    <!-- Game Area -->
+    <div id="gameArea" class="card hidden">
+      <div class="game-info">
+        <div style="display:flex; justify-content:space-between;">
+          <span>Level <span id="levelDisplay">1</span></span>
+          <span>Coins: <span id="coinsDisplay">0</span></span>
+          <button class="btn" onclick="logout()" style="width:auto; padding:8px 16px;">Logout</button>
+        </div>
+      </div>
+      
+      <div id="numbers">Get Ready</div>
+      
+      <div id="gameControls" class="hidden text-center" style="margin:20px 0;">
+        <button class="btn" id="pauseBtn" onclick="pauseGame()">Pause</button>
+        <button class="btn" onclick="cancelRound()" style="background:#dc3545;">Cancel Round</button>
+      </div>
+      
+      <div id="answerBox" class="hidden text-center">
+        <h3>Enter the sum of all numbers:</h3>
+        <input type="number" id="answer" placeholder="Your answer" style="width:200px; margin:10px;">
+        <br>
+        <button class="btn" onclick="submitAnswer()">Submit Answer</button>
+      </div>
+      
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api'; // Proxied through Apache
+    
+    let level = 1;
+    let interval = 8;
+    let showNumbersInterval;
+    let isPaused = false;
+    let currentIndex = 0;
+    let currentNumbers = [];
+    let studentData = {};
+    
+    const levelIntervals = {1: 8, 2: 7, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2};
+    
+    function showLogin() {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+    }
+    
+    function showRegister() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+    }
+    
+    async function register() {
+      const data = {
+        full_name: document.getElementById('regFullName').value,
+        username: document.getElementById('regUsername').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value
+      };
+      
+      try {
+        const response = await fetch(`${API_BASE}/register`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          alert('Registration successful! Please login.');
+          showLogin();
+        } else {
+          alert('Registration failed: ' + result.message);
+        }
+      } catch (error) {
+        alert('Registration failed: ' + error.message);
+      }
+    }
+    
+    async function login() {
+      const data = {
+        username: document.getElementById('loginUsername').value,
+        password: document.getElementById('loginPassword').value
+      };
+      
+      try {
+        const response = await fetch(`${API_BASE}/login`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          studentData = result;
+          document.getElementById('loginForm').classList.add('hidden');
+          document.getElementById('levelSelection').classList.remove('hidden');
+          document.getElementById('coinsDisplay').textContent = result.total_coins;
+        } else {
+          alert('Login failed: ' + result.message);
+        }
+      } catch (error) {
+        alert('Login failed: ' + error.message);
+      }
+    }
+    
+    function selectLevel(selectedLevel) {
+      level = selectedLevel;
+      interval = levelIntervals[level];
+      document.getElementById('levelSelection').classList.add('hidden');
+      document.getElementById('gameReady').classList.remove('hidden');
+      document.getElementById('selectedLevel').textContent = level;
+      document.getElementById('selectedTime').textContent = interval;
+    }
+    
+    function startGame() {
+      document.getElementById('gameReady').classList.add('hidden');
+      document.getElementById('gameArea').classList.remove('hidden');
+      document.getElementById('levelDisplay').textContent = level;
+      startRound();
+    }
+    
+    async function startRound() {
+      try {
+        const response = await fetch(`${API_BASE}/start_round`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify({level: level, interval: interval})
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+          currentNumbers = data.numbers;
+          currentIndex = 0;
+          isPaused = false;
+          
+          document.getElementById('numbers').innerHTML = 'Get Ready';
+          document.getElementById('gameControls').classList.remove('hidden');
+          document.getElementById('pauseBtn').textContent = 'Pause';
+          
+          setTimeout(() => {
+            continueShowingNumbers();
+          }, 1000);
+        }
+      } catch (error) {
+        alert('Failed to start round: ' + error.message);
+      }
+    }
+    
+    function continueShowingNumbers() {
+      showNumbersInterval = setInterval(() => {
+        if (currentIndex < currentNumbers.length) {
+          document.getElementById('numbers').innerHTML = currentNumbers[currentIndex];
+          currentIndex++;
+        } else {
+          clearInterval(showNumbersInterval);
+          document.getElementById('numbers').innerHTML = 'Calculate Sum';
+          document.getElementById('answerBox').classList.remove('hidden');
+          document.getElementById('gameControls').classList.add('hidden');
+          document.getElementById('answer').focus();
+        }
+      }, interval * 1000);
+    }
+    
+    function pauseGame() {
+      if (isPaused) {
+        isPaused = false;
+        document.getElementById('pauseBtn').textContent = 'Pause';
+        continueShowingNumbers();
+      } else {
+        isPaused = true;
+        document.getElementById('pauseBtn').textContent = 'Resume';
+        clearInterval(showNumbersInterval);
+      }
+    }
+    
+    function cancelRound() {
+      clearInterval(showNumbersInterval);
+      document.getElementById('gameArea').classList.add('hidden');
+      document.getElementById('levelSelection').classList.remove('hidden');
+      document.getElementById('answerBox').classList.add('hidden');
+      document.getElementById('gameControls').classList.add('hidden');
+      isPaused = false;
+      currentIndex = 0;
+    }
+    
+    async function submitAnswer() {
+      const answer = document.getElementById('answer').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/submit_answer`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'include',
+          body: JSON.stringify({answer: answer})
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+          let resultText = '';
+          let resultClass = '';
+          
+          if (data.result === 'correct') {
+            resultClass = 'celebration';
+            const celebrations = [
+              '🎉 AMAZING! You\'re a Math Superstar! 🌟',
+              '🚀 FANTASTIC! You nailed it! 🎯',
+              '🏆 EXCELLENT! You\'re on fire! 🔥'
+            ];
+            resultText = celebrations[Math.floor(Math.random() * celebrations.length)] + '<br><br>';
+          } else {
+            resultClass = 'motivation';
+            const motivations = [
+              '💪 Don\'t give up! You\'re getting stronger! 🌟',
+              '🌈 Every mistake is a step closer to success! ✨',
+              '🚀 Keep trying! You\'ve got this! 💫'
+            ];
+            resultText = motivations[Math.floor(Math.random() * motivations.length)] + '<br><br>';
+          }
+          
+          resultText += `🎮 <strong>Coins:</strong> ${data.coins}<br>`;
+          resultText += `🔢 <strong>Numbers:</strong> [${data.numbers.join(', ')}]<br>`;
+          resultText += `✅ <strong>Correct:</strong> ${data.correct_answer} | 📝 <strong>Your Answer:</strong> ${data.user_answer}<br><br>`;
+          resultText += `<button class='btn' onclick='nextRound()'>🎯 Next Round!</button>`;
+          
+          document.getElementById('result').innerHTML = resultText;
+          document.getElementById('result').className = resultClass;
+          document.getElementById('coinsDisplay').textContent = data.coins;
+        }
+      } catch (error) {
+        alert('Failed to submit answer: ' + error.message);
+      }
+    }
+    
+    function nextRound() {
+      document.getElementById('answerBox').classList.add('hidden');
+      document.getElementById('result').innerHTML = '';
+      document.getElementById('answer').value = '';
+      startRound();
+    }
+    
+    async function logout() {
+      try {
+        await fetch(`${API_BASE}/logout`, {method: 'POST', credentials: 'include'});
+        location.reload();
+      } catch (error) {
+        location.reload();
+      }
+    }
+    
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        if (!document.getElementById('answerBox').classList.contains('hidden')) {
+          submitAnswer();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

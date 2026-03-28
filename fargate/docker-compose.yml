@@ -1,0 +1,57 @@
+services:
+  database:
+    build: ./database
+    container_name: abacus-database
+    environment:
+      POSTGRES_DB: abacus_game
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - abacus-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: abacus-backend
+    environment:
+      DB_HOST: database
+      DB_NAME: abacus_game
+      DB_USER: postgres
+      DB_PASSWORD: password123
+      DB_PORT: 5432
+      SECRET_KEY: your-secret-key-change-in-production
+      # Allow requests from the frontend container (local dev)
+      CORS_ORIGINS: http://localhost,http://localhost:80
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - abacus-network
+    ports:
+      - "5001:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: abacus-frontend
+    environment:
+      # For local dev, backend is reachable via docker-compose service name
+      BACKEND_URL: http://backend:5000
+    depends_on:
+      - backend
+    networks:
+      - abacus-network
+    ports:
+      - "80:80"
+
+networks:
+  abacus-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

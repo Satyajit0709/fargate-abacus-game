@@ -1,0 +1,19 @@
+[Unit]
+Description=Abacus Game Backend
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/abacus-backend
+Environment=DB_HOST=database.fargate.local
+Environment=DB_NAME=abacus_game
+Environment=DB_USER=postgres
+Environment=DB_PASSWORD=your-secure-password
+Environment=SECRET_KEY=your-secret-key-here
+ExecStart=/usr/bin/python3 backend_app.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

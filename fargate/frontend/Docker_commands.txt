@@ -1,0 +1,22 @@
+1. Set environment variables
+export AWS_ACCOUNT_ID=758374974726
+export AWS_REGION=ap-southeast-1
+
+2. Login to ECR
+
+aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+
+3. Build the frontend image
+
+cd /Users/priyanka/Desktop/Projects/AWS-3-Tier-Arch/WebCode/frontend
+docker build -t fargate-frontend ./frontend
+
+4. Tag and push
+docker tag fargate-frontend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-frontend:latest
+docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/fargate-frontend:latest
+
+
+
+5. Verify
+aws ecr list-images --repository-name fargate-frontend --region $AWS_REGION
+
